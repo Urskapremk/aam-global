@@ -5,7 +5,6 @@ import { X, Minus, Plus, Trash2, ShoppingBag, MessageCircle } from 'lucide-react
 import { useCart } from '@/components/cart-context'
 import { formatEur, normalizeShopPriceUnit } from '@/lib/products'
 import { saveInboundMessage } from '@/app/actions/messages'
-import { ShopPriceAlt, shopFxText, useShopFx } from '@/components/shop-price'
 import { useT } from '@/lib/i18n/context'
 
 // AAM WhatsApp order line (digits only, international format)
@@ -14,7 +13,6 @@ const WHATSAPP_NUMBER = '261386129869'
 export function CartDrawer() {
   const { items, subtotal, count, isOpen, closeCart, setQuantity, removeItem } =
     useCart()
-  const fx = useShopFx()
   const t = useT()
 
   // Lock body scroll while the drawer is open
@@ -48,7 +46,6 @@ export function CartDrawer() {
       ...lines,
       '',
       `Total: ${formatEur(subtotal)}`,
-      ...(shopFxText(subtotal, fx) ? [`(≈ ${shopFxText(subtotal, fx)})`] : []),
     ].join('\n')
 
     // Keep a copy of the order in the admin inbox (best-effort, non-blocking).
@@ -188,11 +185,6 @@ export function CartDrawer() {
                         <span className="text-sm font-semibold tabular-nums text-foreground">
                           {formatEur(product.price * quantity)}
                         </span>
-                        <ShopPriceAlt
-                    eur={product.price * quantity}
-                    ar={product.priceAr ? product.priceAr * quantity : undefined}
-                    className="text-[11px]"
-                  />
                         {quantity > 1 && (
                           <span className="block text-[11px] tabular-nums text-muted-foreground">
                             {quantity} × {formatEur(product.price)} /{' '}
@@ -213,7 +205,6 @@ export function CartDrawer() {
                   <span className="font-serif text-2xl font-medium text-foreground tabular-nums">
                     {formatEur(subtotal)}
                   </span>
-                  <ShopPriceAlt eur={subtotal} />
                 </div>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
