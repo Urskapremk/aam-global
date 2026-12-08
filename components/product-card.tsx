@@ -8,7 +8,6 @@ import {
   normalizeShopPriceUnit,
   type Product,
 } from '@/lib/products'
-import { ShopPriceAlt } from '@/components/shop-price'
 import { useT } from '@/lib/i18n/context'
 
 function galleryFor(product: Product): string[] {
@@ -176,7 +175,6 @@ export function ProductCard({ product }: { product: Product }) {
                 / {t(priceUnit)}
               </span>
             </span>
-            <ShopPriceAlt eur={product.price} ar={product.priceAr} />
           </div>
           {product.soldOut ? (
             <span className="rounded-full border border-border px-4 py-2.5 text-sm font-medium text-muted-foreground">
