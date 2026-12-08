@@ -10,7 +10,7 @@ import {
   normalizeShopPriceUnit,
   type ShopPriceUnit,
 } from '@/lib/products'
-import { useShopFx } from '@/components/shop-price'
+import { useShopFx } from '@/components/admin/use-shop-fx'
 import { ProductStock } from '@/components/admin/product-stock'
 import { useT } from '@/lib/i18n/context'
 import {
