@@ -1,28 +1,31 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { BUSINESSES } from '@/lib/businesses'
+import { getSiteCopy } from '@/lib/site-copy'
+import { applyBusiness, copyValue } from '@/lib/site-content'
 
-export function Divisions() {
-  // On the landing page, the Shop always comes last — after Marine life.
-  const ventures = [...BUSINESSES].sort((a, b) => {
-    if (a.slug === 'shop') return 1
-    if (b.slug === 'shop') return -1
-    return 0
-  })
+export async function Divisions() {
+  const copy = await getSiteCopy()
+  const ventures = BUSINESSES.map((business) => applyBusiness(business, copy)).sort(
+    (a, b) => {
+      if (a.slug === 'shop') return 1
+      if (b.slug === 'shop') return -1
+      return 0
+    },
+  )
   return (
     <section id="ventures" className="bg-background py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
           <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
             <span className="h-px w-10 bg-accent" />
-            The ventures
+            {copyValue(copy, 'ventures.eyebrow')}
           </p>
           <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-            Our ventures and the coast around them
+            {copyValue(copy, 'ventures.title')}
           </h2>
           <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Each part of AAM runs on its own, yet shares the same people, boats,
-            and standards. Choose where you want to start.
+            {copyValue(copy, 'ventures.subtitle')}
           </p>
         </div>
 

@@ -8,15 +8,21 @@ import {
   ExcursionsSection,
   type PublicExcursion,
 } from '@/components/excursions-section'
+import { getSiteCopy } from '@/lib/site-copy'
+import { applyBusiness, copyValue } from '@/lib/site-content'
 
-export function DivisionPage({
+export async function DivisionPage({
   business,
   excursions = [],
 }: {
   business: Business
   excursions?: PublicExcursion[]
 }) {
-  const others = BUSINESSES.filter((b) => b.slug !== business.slug)
+  const copy = await getSiteCopy()
+  const current = applyBusiness(business, copy)
+  const others = BUSINESSES.filter((b) => b.slug !== business.slug).map((b) =>
+    applyBusiness(b, copy),
+  )
 
   return (
     <>
@@ -27,10 +33,10 @@ export function DivisionPage({
           <div className="absolute inset-0">
             <img
               src={
-                business.heroImage ??
-                `/placeholder.svg?height=1400&width=2200&query=${encodeURIComponent(business.heroAlt)}`
+                current.heroImage ??
+                `/placeholder.svg?height=1400&width=2200&query=${encodeURIComponent(current.heroAlt)}`
               }
-              alt={business.heroAlt}
+              alt={current.heroAlt}
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-primary/75 via-primary/45 to-primary/85" />
@@ -39,21 +45,21 @@ export function DivisionPage({
           <div className="relative mx-auto flex min-h-[85vh] max-w-7xl flex-col justify-center px-6 pb-16 pt-32 lg:px-10">
             <nav className="mb-6 flex items-center gap-2 text-sm text-background/70">
               <Link href="/" className="transition-colors hover:text-background">
-                AAM
+                {copyValue(copy, 'nav.brand')}
               </Link>
               <span aria-hidden>/</span>
-              <span className="text-background">{business.name}</span>
+              <span className="text-background">{current.name}</span>
             </nav>
 
             <p className="mb-5 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-background/70">
-              <business.icon className="h-5 w-5" strokeWidth={1.5} />
-              {business.eyebrow}
+              <current.icon className="h-5 w-5" strokeWidth={1.5} />
+              {current.eyebrow}
             </p>
             <h1 className="max-w-4xl text-balance font-serif text-5xl font-medium leading-[1.05] text-background sm:text-6xl lg:text-7xl">
-              {business.tagline}
+              {current.tagline}
             </h1>
             <p className="mt-8 max-w-xl text-pretty text-lg leading-relaxed text-background/85">
-              {business.description}
+              {current.description}
             </p>
 
             <div className="mt-10">
@@ -61,13 +67,13 @@ export function DivisionPage({
                 href="#contact"
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-background px-7 py-3.5 text-sm font-medium tracking-wide text-primary transition-all hover:bg-background/90"
               >
-                {business.ctaLabel}
+                {current.ctaLabel}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
             </div>
 
             <div className="mt-12 grid max-w-2xl grid-cols-3 gap-4 border-t border-background/20 pt-8 sm:mt-16 sm:gap-8">
-              {business.stats.map((stat) => (
+              {current.stats.map((stat) => (
                 <div key={stat.label}>
                   <div className="font-serif text-3xl font-medium text-background sm:text-4xl">
                     {stat.value}
@@ -87,15 +93,15 @@ export function DivisionPage({
             <div className="max-w-2xl">
               <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
                 <span className="h-px w-10 bg-accent" />
-                What we offer
+                {copyValue(copy, 'division.whatWeOffer')}
               </p>
               <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-                {business.summary}
+                {current.summary}
               </h2>
             </div>
 
             <div className="mt-10 grid gap-6 sm:mt-16 sm:grid-cols-2">
-              {business.offerings.map((offering) => (
+              {current.offerings.map((offering) => (
                 <article
                   key={offering.title}
                   className="flex gap-5 rounded-2xl border border-border bg-card p-6 transition-all hover:border-accent/40 hover:shadow-lg hover:shadow-primary/5 sm:p-8"
@@ -122,8 +128,8 @@ export function DivisionPage({
 
         {/* Editorial feature bands (image side alternates for rhythm) */}
         {[
-          ...(business.feature ? [business.feature] : []),
-          ...(business.features ?? []),
+          ...(current.feature ? [current.feature] : []),
+          ...(current.features ?? []),
         ].map((feature, i) => {
           const imageRight = i % 2 === 1
           return (
@@ -167,10 +173,10 @@ export function DivisionPage({
             <div className="max-w-2xl">
               <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
                 <span className="h-px w-10 bg-accent" />
-                More from AAM
+                {copyValue(copy, 'division.moreFrom')}
               </p>
               <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-                Explore the rest of the group
+                {copyValue(copy, 'division.exploreRest')}
               </h2>
             </div>
 

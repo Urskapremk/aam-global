@@ -194,6 +194,19 @@ export function ImageUpload({
             >
               <X className="h-4 w-4" />
             </button>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              className="mt-2 inline-flex w-52 items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground transition-colors hover:border-accent disabled:opacity-50"
+            >
+              {uploading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              {uploading ? t('Uploading…') : t('Replace image')}
+            </button>
           </div>
         ) : (
           <button

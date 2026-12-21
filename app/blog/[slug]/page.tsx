@@ -10,6 +10,8 @@ import {
   getPostBySlug,
   formatPostDate,
 } from '@/lib/blog'
+import { getSiteCopy } from '@/lib/site-copy'
+import { applyBlogPost, copyValue } from '@/lib/site-content'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -149,8 +151,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = getPostBySlug(slug)
-  if (!post) return { title: 'Article' }
+  const raw = getPostBySlug(slug)
+  const copy = await getSiteCopy()
+  if (!raw) return { title: copyValue(copy, 'blog.missingTitle') }
+  const post = applyBlogPost(raw, copy)
   return {
     title: post.title,
     description: post.excerpt,
@@ -164,8 +168,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
-  const post = getPostBySlug(slug)
-  if (!post) notFound()
+  const raw = getPostBySlug(slug)
+  if (!raw) notFound()
+  const copy = await getSiteCopy()
+  const post = applyBlogPost(raw, copy)
 
   const [lead, ...rest] = post.body
 
@@ -190,21 +196,21 @@ export default async function BlogPostPage({ params }: Props) {
                   href="/"
                   className="transition-colors hover:text-background"
                 >
-                  AAM
+                  {copyValue(copy, 'nav.brand')}
                 </Link>
                 <span aria-hidden>/</span>
                 <Link
                   href="/blog"
                   className="transition-colors hover:text-background"
                 >
-                  Blog
+                  {copyValue(copy, 'blog.title')}
                 </Link>
                 <span aria-hidden>/</span>
-                <span className="text-background/90">Article</span>
+                <span className="text-background/90">{copyValue(copy, 'blog.articleCrumb')}</span>
               </nav>
 
               <p className="mb-4 text-sm uppercase tracking-[0.3em] text-background/70">
-                {post.tags[0] ?? 'From the water'}
+                {post.tags[0] ?? copyValue(copy, 'blog.eyebrow')}
               </p>
               <h1 className="max-w-4xl text-balance font-serif text-4xl font-medium leading-[1.08] text-background sm:text-5xl lg:text-6xl">
                 {post.title}
@@ -236,13 +242,13 @@ export default async function BlogPostPage({ params }: Props) {
                   className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  All posts
+                  {copyValue(copy, 'blog.allPosts')}
                 </Link>
                 <Link
                   href="/fishing"
                   className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Book a fishing trip
+                  {copyValue(copy, 'blog.bookTrip')}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>

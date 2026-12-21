@@ -4,15 +4,23 @@ import { ArrowRight } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { getAllPosts, formatPostDate } from '@/lib/blog'
+import { getSiteCopy } from '@/lib/site-copy'
+import { applyBlogPost, applyBusiness, copyValue } from '@/lib/site-content'
+import { getBusiness } from '@/lib/businesses'
 
-export const metadata: Metadata = {
-  title: 'Blog',
-  description:
-    'Stories from the water — sport fishing, charters, and coastal life with African Adventures Madagascar on Nosy Komba.',
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = await getSiteCopy()
+  return {
+    title: copyValue(copy, 'blog.meta.title'),
+    description: copyValue(copy, 'blog.meta.description'),
+  }
 }
 
-export default function BlogIndexPage() {
-  const posts = getAllPosts()
+export default async function BlogIndexPage() {
+  const copy = await getSiteCopy()
+  const posts = getAllPosts().map((post) => applyBlogPost(post, copy))
+  const fishing = applyBusiness(getBusiness('fishing')!, copy)
+  const charters = applyBusiness(getBusiness('charters')!, copy)
 
   return (
     <>
@@ -32,20 +40,19 @@ export default function BlogIndexPage() {
                 href="/"
                 className="transition-colors hover:text-primary-foreground"
               >
-                AAM
+                {copyValue(copy, 'nav.brand')}
               </Link>
               <span aria-hidden>/</span>
-              <span className="text-primary-foreground">Blog</span>
+              <span className="text-primary-foreground">{copyValue(copy, 'blog.title')}</span>
             </nav>
             <p className="mb-4 text-sm uppercase tracking-[0.3em] text-primary-foreground/70">
-              From the water
+              {copyValue(copy, 'blog.eyebrow')}
             </p>
             <h1 className="max-w-3xl text-balance font-serif text-5xl font-medium leading-[1.05] text-primary-foreground sm:text-6xl">
-              Blog
+              {copyValue(copy, 'blog.title')}
             </h1>
             <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-primary-foreground/85">
-              Fishing days, island runs, and notes from the AAM crew on Nosy
-              Komba.
+              {copyValue(copy, 'blog.subtitle')}
             </p>
           </div>
         </section>
@@ -55,25 +62,24 @@ export default function BlogIndexPage() {
             {posts.length === 0 ? (
               <div className="mx-auto max-w-lg text-center">
                 <p className="font-serif text-3xl font-medium text-foreground">
-                  No posts yet
+                  {copyValue(copy, 'blog.empty.title')}
                 </p>
                 <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
-                  New stories from the coast will appear here soon. In the
-                  meantime, explore our fishing and charter ventures.
+                  {copyValue(copy, 'blog.empty.text')}
                 </p>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                   <Link
                     href="/fishing"
                     className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   >
-                    AAM Fishing
+                    {fishing.fullName}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href="/charters"
                     className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
                   >
-                    AAM Charters
+                    {charters.fullName}
                   </Link>
                 </div>
               </div>
@@ -129,7 +135,7 @@ export default function BlogIndexPage() {
                           href={`/blog/${post.slug}`}
                           className="group/link mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-accent"
                         >
-                          Read article
+                          {copyValue(copy, 'blog.readArticle')}
                           <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-1" />
                         </Link>
                       </div>

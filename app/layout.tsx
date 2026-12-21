@@ -10,6 +10,10 @@ import { AnalyticsBeacon } from '@/components/analytics-beacon'
 import { getPublishedProducts } from '@/app/actions/shop-products'
 import { getShopFxRates } from '@/app/actions/shop-fx'
 import { toProduct, PRODUCTS } from '@/lib/products'
+import { SiteCopyProvider } from '@/components/site-copy-provider'
+import { getSiteCopy } from '@/lib/site-copy'
+import { getLang } from '@/lib/i18n/server'
+import { copyValue } from '@/lib/site-content'
 
 const geistSans = Geist({
   subsets: ['latin'],
@@ -24,14 +28,16 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  title: {
-    default: 'AAM — African Adventures Madagascar · Nosy Komba',
-    template: '%s · AAM',
-  },
-  description:
-    'African Adventures Madagascar Sarl (AAM) is a coastal group based on Nosy Komba: sport fishing, private charters, marine services, and a gear store. One name, one crew, one standard of care.',
-  generator: 'v0.app',
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = await getSiteCopy()
+  return {
+    title: {
+      default: copyValue(copy, 'meta.title'),
+      template: '%s · AAM',
+    },
+    description: copyValue(copy, 'meta.description'),
+    generator: 'v0.app',
+  }
 }
 
 export const viewport: Viewport = {
@@ -59,13 +65,17 @@ export default async function RootLayout({
     const dbCatalog = rows.map((r) => toProduct(r, fx?.arPerEur))
     if (dbCatalog.length > 0) catalog = dbCatalog
   }
+  const lang = await getLang()
+  const copy = await getSiteCopy(lang)
   return (
-    <html lang="en" className={`${geistSans.variable} ${cormorant.variable} bg-background`}>
+    <html lang={lang} className={`${geistSans.variable} ${cormorant.variable} bg-background`}>
       <body className="font-sans antialiased">
-        <CartProvider catalog={catalog}>
-          {children}
-          <CartDrawer />
-        </CartProvider>
+        <SiteCopyProvider values={copy}>
+          <CartProvider catalog={catalog}>
+            {children}
+            <CartDrawer />
+          </CartProvider>
+        </SiteCopyProvider>
         <Suspense fallback={null}>
           <AnalyticsBeacon />
         </Suspense>

@@ -1,8 +1,12 @@
 import Link from 'next/link'
 import { Anchor } from 'lucide-react'
 import { BUSINESSES } from '@/lib/businesses'
+import { getSiteCopy } from '@/lib/site-copy'
+import { applyBusiness, copyValue, fillCopy } from '@/lib/site-content'
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const copy = await getSiteCopy()
+  const businesses = BUSINESSES.map((business) => applyBusiness(business, copy))
   return (
     <footer className="bg-primary text-primary-foreground">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
@@ -11,22 +15,20 @@ export function SiteFooter() {
             <Link href="/" className="flex items-center gap-2.5">
               <Anchor className="h-5 w-5" strokeWidth={1.5} />
               <span className="font-serif text-2xl font-semibold tracking-[0.2em]">
-                AAM
+                {copyValue(copy, 'nav.brand')}
               </span>
             </Link>
             <p className="mt-5 max-w-sm text-pretty leading-relaxed text-primary-foreground/70">
-              African Adventures Madagascar Sarl — a group of coastal ventures
-              based on Nosy Komba: sport fishing, private charters, marine
-              services, and a gear store for life on the water.
+              {copyValue(copy, 'footer.blurb')}
             </p>
           </div>
 
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-primary-foreground/60">
-              Our ventures
+              {copyValue(copy, 'footer.ventures')}
             </h4>
             <ul className="mt-4 space-y-3">
-              {BUSINESSES.map((b) => (
+              {businesses.map((b) => (
                 <li key={b.slug}>
                   <Link
                     href={`/${b.slug}`}
@@ -41,7 +43,7 @@ export function SiteFooter() {
 
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-primary-foreground/60">
-              Company
+              {copyValue(copy, 'footer.company')}
             </h4>
             <ul className="mt-4 space-y-3">
               <li>
@@ -49,7 +51,7 @@ export function SiteFooter() {
                   href="/#about"
                   className="text-primary-foreground/80 transition-colors hover:text-primary-foreground"
                 >
-                  About AAM
+                  {copyValue(copy, 'footer.about')}
                 </Link>
               </li>
               <li>
@@ -57,7 +59,7 @@ export function SiteFooter() {
                   href="/blog"
                   className="text-primary-foreground/80 transition-colors hover:text-primary-foreground"
                 >
-                  Blog
+                  {copyValue(copy, 'footer.blog')}
                 </Link>
               </li>
               <li>
@@ -65,7 +67,7 @@ export function SiteFooter() {
                   href="#contact"
                   className="text-primary-foreground/80 transition-colors hover:text-primary-foreground"
                 >
-                  Contact
+                  {copyValue(copy, 'footer.contact')}
                 </a>
               </li>
             </ul>
@@ -74,10 +76,11 @@ export function SiteFooter() {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-primary-foreground/15 pt-8 text-sm text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} African Adventures Madagascar Sarl.
-            All rights reserved.
+            {fillCopy(copyValue(copy, 'footer.copyright'), {
+              year: String(new Date().getFullYear()),
+            })}
           </p>
-          <p>Nosy Komba, Madagascar · info@aamglobalgroup.com</p>
+          <p>{copyValue(copy, 'footer.location')}</p>
         </div>
       </div>
     </footer>

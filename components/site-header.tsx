@@ -6,26 +6,28 @@ import { Menu, X, Anchor, ShoppingBag } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BUSINESSES } from '@/lib/businesses'
 import { useCart } from '@/components/cart-context'
-
-// Shop always comes last among ventures; Blog sits after the business links.
-const NAV_LINKS = [
-  ...[...BUSINESSES]
-    .sort((a, b) => {
-      if (a.slug === 'shop') return 1
-      if (b.slug === 'shop') return -1
-      return 0
-    })
-    .map((b) => ({
-      label: b.name,
-      href: `/${b.slug}`,
-    })),
-  { label: 'Blog', href: '/blog' },
-]
+import { useCopy } from '@/components/site-copy-provider'
+import { applyBusiness } from '@/lib/site-content'
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { count, openCart } = useCart()
+  const copy = useCopy()
+
+  const navLinks = [
+    ...BUSINESSES.map((business) => applyBusiness(business, copy.values))
+      .sort((a, b) => {
+        if (a.slug === 'shop') return 1
+        if (b.slug === 'shop') return -1
+        return 0
+      })
+      .map((b) => ({
+        label: b.name,
+        href: `/${b.slug}`,
+      })),
+    { label: copy.t('nav.blog'), href: '/blog' },
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -53,12 +55,12 @@ export function SiteHeader() {
         >
           <Anchor className="h-5 w-5" strokeWidth={1.5} />
           <span className="font-serif text-2xl font-semibold leading-none tracking-[0.2em]">
-            AAM
+            {copy.t('nav.brand')}
           </span>
         </Link>
 
         <nav className="hidden items-center gap-9 md:flex">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -78,7 +80,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={openCart}
-            aria-label={`Open cart${count > 0 ? `, ${count} items` : ''}`}
+            aria-label={`${copy.t('nav.openCart')}${count > 0 ? `, ${count} items` : ''}`}
             className={cn(
               'relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors',
               scrolled || open
@@ -103,13 +105,13 @@ export function SiteHeader() {
                 : 'bg-background/95 text-primary hover:bg-background',
             )}
           >
-            Get in touch
+            {copy.t('nav.getInTouch')}
           </a>
 
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? copy.t('nav.closeMenu') : copy.t('nav.openMenu')}
             className={cn(
               'inline-flex md:hidden',
               scrolled || open ? 'text-foreground' : 'text-background',
@@ -123,7 +125,7 @@ export function SiteHeader() {
       {open && (
         <div className="border-t border-border/60 bg-background/95 backdrop-blur-md md:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -138,7 +140,7 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               className="mt-2 inline-flex justify-center rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
             >
-              Get in touch
+              {copy.t('nav.getInTouch')}
             </a>
           </nav>
         </div>

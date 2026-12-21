@@ -8,7 +8,7 @@ import {
   normalizeShopPriceUnit,
   type Product,
 } from '@/lib/products'
-import { useT } from '@/lib/i18n/context'
+import { useCopy } from '@/components/site-copy-provider'
 
 function galleryFor(product: Product): string[] {
   const urls = [product.image, product.image2, product.image3].filter(
@@ -19,7 +19,15 @@ function galleryFor(product: Product): string[] {
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart()
-  const t = useT()
+  const copy = useCopy()
+  const t = (key: string) => {
+    if (key === 'piece') return copy.t('shop.priceUnit.piece')
+    if (key === 'set') return copy.t('shop.priceUnit.set')
+    if (key === 'View full description') return copy.t('shop.viewDescription')
+    if (key === 'Close full image') return copy.t('shop.closeImage')
+    if (key === 'Close full description') return copy.t('shop.closeDescription')
+    return key
+  }
   const [photoIndex, setPhotoIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [descOpen, setDescOpen] = useState(false)
@@ -106,7 +114,7 @@ export function ProductCard({ product }: { product: Product }) {
             e.stopPropagation()
             setPhotoIndex(i)
           }}
-          aria-label={`Show photo ${i + 1}`}
+          aria-label={copy.fill('shop.showPhoto', { n: String(i + 1) })}
           aria-pressed={photoIndex === i}
           className="flex h-9 w-9 items-center justify-center"
         >
@@ -129,7 +137,7 @@ export function ProductCard({ product }: { product: Product }) {
           onTouchStart={onGalleryTouchStart}
           onTouchEnd={onGalleryTouchEnd}
           className="absolute inset-0 z-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
-          aria-label={`View full image of ${product.name}`}
+          aria-label={copy.fill('shop.viewImage', { name: product.name })}
         >
           <img
             src={imageSrc}
@@ -147,7 +155,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
         <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-background/90 px-3 py-1 text-xs font-medium tracking-wide text-muted-foreground backdrop-blur">
-          {product.category}
+          {copy.t(`shop.category.${product.category}`) || product.category}
         </span>
       </div>
 
@@ -178,7 +186,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
           {product.soldOut ? (
             <span className="rounded-full border border-border px-4 py-2.5 text-sm font-medium text-muted-foreground">
-              Sold out
+              {copy.t('shop.soldOut')}
             </span>
           ) : (
             <button
@@ -187,7 +195,7 @@ export function ProductCard({ product }: { product: Product }) {
               className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               <Plus className="h-4 w-4" />
-              Add
+              {copy.t('shop.add')}
             </button>
           )}
         </div>
@@ -237,7 +245,7 @@ export function ProductCard({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={goPrev}
-                    aria-label="Previous photo"
+                    aria-label={copy.t('shop.previousPhoto')}
                     className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground shadow-md backdrop-blur transition-colors hover:bg-background"
                   >
                     <ChevronLeft className="h-6 w-6" strokeWidth={1.75} />
@@ -245,7 +253,7 @@ export function ProductCard({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={goNext}
-                    aria-label="Next photo"
+                    aria-label={copy.t('shop.nextPhoto')}
                     className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground shadow-md backdrop-blur transition-colors hover:bg-background"
                   >
                     <ChevronRight className="h-6 w-6" strokeWidth={1.75} />
@@ -260,7 +268,7 @@ export function ProductCard({ product }: { product: Product }) {
                     key={i}
                     type="button"
                     onClick={() => setPhotoIndex(i)}
-                    aria-label={`Show photo ${i + 1}`}
+                    aria-label={copy.fill('shop.showPhoto', { n: String(i + 1) })}
                     aria-pressed={photoIndex === i}
                     className="flex h-10 w-10 items-center justify-center"
                   >
