@@ -3,38 +3,47 @@
 import { useState, type FormEvent } from 'react'
 import { Mail, Phone, MapPin, Check, MessageCircle } from 'lucide-react'
 import { saveInboundMessage } from '@/app/actions/messages'
+import { useCopy } from '@/components/site-copy-provider'
 
-const CONTACT_DETAILS = [
-  {
-    icon: Phone,
-    label: 'Phone',
-    value: '+261 32 43 872 14',
-    href: 'tel:+261324387214',
-  },
-  {
-    icon: MessageCircle,
-    label: 'WhatsApp',
-    value: '+261 38 61 298 69',
-    href: 'https://wa.me/261386129869',
-  },
-  {
-    icon: Mail,
-    label: 'Email',
-    value: 'info@aamglobalgroup.com',
-    href: 'mailto:info@aamglobalgroup.com',
-  },
-  {
-    icon: MapPin,
-    label: 'Base',
-    value: 'Nosy Komba, Madagascar',
-    href: undefined,
-  },
-]
+function digits(value: string) {
+  return value.replace(/\D/g, '')
+}
 
 export function Contact() {
+  const copy = useCopy()
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const phone = copy.t('contact.phone.value')
+  const whatsapp = copy.t('contact.whatsapp.value')
+  const email = copy.t('contact.email.value')
+  const CONTACT_DETAILS = [
+    {
+      icon: Phone,
+      label: copy.t('contact.phone.label'),
+      value: phone,
+      href: `tel:+${digits(phone)}`,
+    },
+    {
+      icon: MessageCircle,
+      label: copy.t('contact.whatsapp.label'),
+      value: whatsapp,
+      href: `https://wa.me/${digits(whatsapp)}`,
+    },
+    {
+      icon: Mail,
+      label: copy.t('contact.email.label'),
+      value: email,
+      href: `mailto:${email}`,
+    },
+    {
+      icon: MapPin,
+      label: copy.t('contact.base.label'),
+      value: copy.t('contact.base.value'),
+      href: undefined,
+    },
+  ]
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -42,7 +51,7 @@ export function Contact() {
     const data = new FormData(form)
     const name = String(data.get('name') || '')
     const email = String(data.get('email') || '')
-    const service = String(data.get('service') || 'AAM Fishing')
+    const service = String(data.get('service') || copy.t('contact.form.service.fishing'))
     const date = String(data.get('date') || '')
     const message = String(data.get('message') || '')
 
@@ -61,7 +70,7 @@ export function Contact() {
     if (res.ok) {
       setSubmitted(true)
     } else {
-      setError(res.error ?? 'Something went wrong. Please try again.')
+      setError(res.error ?? copy.t('contact.form.error'))
     }
   }
 
@@ -73,14 +82,13 @@ export function Contact() {
           <div>
             <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
               <span className="h-px w-10 bg-accent" />
-              Get in touch
+              {copy.t('contact.eyebrow')}
             </p>
             <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-              Plan your next trip on the water
+              {copy.t('contact.title')}
             </h2>
             <p className="mt-6 max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">
-              Tell us your dates and what you have in mind — fishing, transfer,
-              or a sunset cruise. We will get back to you within 24 hours.
+              {copy.t('contact.subtitle')}
             </p>
 
             <div className="mt-12 space-y-6">
@@ -121,28 +129,27 @@ export function Contact() {
                   <Check className="h-7 w-7" strokeWidth={2} />
                 </div>
                 <h3 className="mt-6 font-serif text-2xl font-medium text-foreground">
-                  Message sent
+                  {copy.t('contact.success.title')}
                 </h3>
                 <p className="mt-2 max-w-xs text-pretty text-muted-foreground">
-                  Thanks for reaching out. Our crew will be in touch shortly to
-                  confirm your trip.
+                  {copy.t('contact.success.text')}
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Full name" htmlFor="name" required>
+                  <Field label={copy.t('contact.form.name')} htmlFor="name" required>
                     <input
                       id="name"
                       name="name"
                       type="text"
                       required
                       autoComplete="name"
-                      placeholder="Jane Doe"
+                      placeholder={copy.t('contact.form.namePlaceholder')}
                       className="input-base"
                     />
                   </Field>
-                  <Field label="Email" htmlFor="email" required>
+                  <Field label={copy.t('contact.form.email')} htmlFor="email" required>
                     <input
                       id="email"
                       name="email"
@@ -150,20 +157,20 @@ export function Contact() {
                       required
                       autoComplete="email"
                       inputMode="email"
-                      placeholder="jane@email.com"
+                      placeholder={copy.t('contact.form.emailPlaceholder')}
                       className="input-base"
                     />
                   </Field>
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Service" htmlFor="service">
+                  <Field label={copy.t('contact.form.service')} htmlFor="service">
                     <select id="service" name="service" className="input-base">
-                      <option>AAM Fishing</option>
-                      <option>AAM Charters</option>
+                      <option>{copy.t('contact.form.service.fishing')}</option>
+                      <option>{copy.t('contact.form.service.charters')}</option>
                     </select>
                   </Field>
-                  <Field label="Preferred date" htmlFor="date">
+                  <Field label={copy.t('contact.form.date')} htmlFor="date">
                     <input
                       id="date"
                       name="date"
@@ -173,12 +180,12 @@ export function Contact() {
                   </Field>
                 </div>
 
-                <Field label="Message" htmlFor="message">
+                <Field label={copy.t('contact.form.message')} htmlFor="message">
                   <textarea
                     id="message"
                     name="message"
                     rows={4}
-                    placeholder="Tell us about your group and what you're hoping for..."
+                    placeholder={copy.t('contact.form.messagePlaceholder')}
                     className="input-base resize-none"
                   />
                 </Field>
@@ -188,7 +195,7 @@ export function Contact() {
                   disabled={sending}
                   className="mt-2 inline-flex items-center justify-center rounded-full bg-primary px-7 py-3.5 text-sm font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                 >
-                  {sending ? 'Sending…' : 'Send enquiry'}
+                  {sending ? copy.t('contact.form.sending') : copy.t('contact.form.submit')}
                 </button>
                 {error && (
                   <p className="text-sm text-destructive" role="alert">

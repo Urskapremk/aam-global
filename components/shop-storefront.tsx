@@ -11,9 +11,10 @@ import {
 } from '@/lib/products'
 import { useCart } from '@/components/cart-context'
 import { getBusiness } from '@/lib/businesses'
-import { useT } from '@/lib/i18n/context'
+import { useCopy } from '@/components/site-copy-provider'
+import { applyBusiness } from '@/lib/site-content'
 
-const business = getBusiness('shop')!
+const shopBusiness = getBusiness('shop')!
 
 type Filter = 'All' | ProductCategory
 
@@ -51,7 +52,14 @@ function matchesQuery(product: Product, query: string): boolean {
 
 export function ShopStorefront() {
   const { catalog } = useCart()
-  const t = useT()
+  const copy = useCopy()
+  const business = applyBusiness(shopBusiness, copy.values)
+  const t = (key: string) => {
+    if (key === 'All') return copy.t('shop.filterAll')
+    if (key === 'Search by name or description…') return copy.t('shop.searchPlaceholder')
+    if (key === 'No results for your search.') return copy.t('shop.noResults')
+    return copy.t(`shop.category.${key}`) || key
+  }
   const [filter, setFilter] = useState<Filter>('All')
   const [query, setQuery] = useState('')
 
@@ -75,7 +83,7 @@ export function ShopStorefront() {
         <div className="mx-auto max-w-7xl px-6 pb-16 pt-36 lg:px-10 lg:pb-20 lg:pt-44">
           <nav className="mb-6 flex items-center gap-2 text-sm text-background/70">
             <Link href="/" className="transition-colors hover:text-background">
-              AAM
+              {copy.t('nav.brand')}
             </Link>
             <span aria-hidden>/</span>
             <span className="text-background">{business.name}</span>

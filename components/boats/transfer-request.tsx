@@ -9,6 +9,7 @@ import {
   type TransferRoute,
 } from '@/app/actions/transfers'
 import { cn } from '@/lib/utils'
+import { useCopy } from '@/components/site-copy-provider'
 
 function todayYmd() {
   const n = new Date()
@@ -26,6 +27,7 @@ function priceFor(r: TransferRoute, pax: number) {
 }
 
 export function TransferRequest() {
+  const copy = useCopy()
   const { data: routes = [], isLoading } = useSWR('public-transfer-routes', () =>
     getPublishedRoutes(),
   )
@@ -51,10 +53,10 @@ export function TransferRequest() {
 
   async function submit() {
     setError(null)
-    if (!routeId) return setError('Please choose a transfer route.')
-    if (!date) return setError('Please choose a date.')
+    if (!routeId) return setError(copy.t('transfer.error.route'))
+    if (!date) return setError(copy.t('transfer.error.date'))
     if (!name.trim() || !email.trim())
-      return setError('Please enter your name and email.')
+      return setError(copy.t('transfer.error.contact'))
 
     setSending(true)
     const res = await requestTransfer({
@@ -71,7 +73,7 @@ export function TransferRequest() {
     })
     setSending(false)
     if (!res.ok) {
-      setError(res.error ?? 'Something went wrong. Please try again.')
+      setError(res.error ?? copy.t('transfer.error'))
       return
     }
     setDone(true)
@@ -83,16 +85,13 @@ export function TransferRequest() {
         <div className="max-w-2xl">
           <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
             <span className="h-px w-10 bg-accent" />
-            Island transfers
+            {copy.t('transfer.eyebrow')}
           </p>
           <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-            Book a boat transfer
+            {copy.t('transfer.title')}
           </h2>
           <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Private transfers between Nosy Be and the islands aboard Odyssey II.
-            Request a route below — we&apos;ll confirm availability and send you a
-            voucher. Payment is on arrival (cash), or by bank transfer for larger
-            bookings.
+            {copy.t('transfer.subtitle')}
           </p>
         </div>
 
@@ -103,13 +102,13 @@ export function TransferRequest() {
                 <Check className="h-7 w-7" strokeWidth={1.5} />
               </span>
               <h3 className="mt-6 font-serif text-2xl font-medium text-foreground">
-                Request received
+                {copy.t('transfer.success.title')}
               </h3>
               <p className="mt-3 max-w-md text-pretty leading-relaxed text-muted-foreground">
-                Thank you, {name.split(' ')[0] || 'there'}. We&apos;ve received
-                your transfer request and will confirm by email at{' '}
-                <span className="text-foreground">{email}</span> shortly, along
-                with your voucher.
+                {copy.fill('transfer.success.text', {
+                  name: name.split(' ')[0] || 'there',
+                  email,
+                })}
               </p>
             </div>
           ) : (
@@ -117,17 +116,16 @@ export function TransferRequest() {
               {/* Route */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Transfer route
+                  {copy.t('transfer.route')}
                 </label>
                 {isLoading ? (
                   <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
-                    Loading routes…
+                    {copy.t('transfer.loading')}
                   </div>
                 ) : routes.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-border bg-background px-4 py-3 text-sm text-muted-foreground">
-                    No routes are published yet. Please use the contact form
-                    below and we&apos;ll arrange your transfer.
+                    {copy.t('transfer.noRoutes')}
                   </p>
                 ) : (
                   <select
@@ -137,7 +135,7 @@ export function TransferRequest() {
                     }
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
                   >
-                    <option value="">Choose a route…</option>
+                    <option value="">{copy.t('transfer.chooseRoute')}</option>
                     {routes.map((r) => (
                       <option key={r.id} value={r.id}>
                         {routeLabel(r)}
@@ -154,7 +152,7 @@ export function TransferRequest() {
               <div className="grid gap-5 sm:grid-cols-3">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Date
+                    {copy.t('transfer.date')}
                   </label>
                   <input
                     type="date"
@@ -166,7 +164,7 @@ export function TransferRequest() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Preferred departure time
+                    {copy.t('transfer.time')}
                   </label>
                   <input
                     type="time"
@@ -177,7 +175,7 @@ export function TransferRequest() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Passengers
+                    {copy.t('transfer.passengers')}
                   </label>
                   <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-3">
                     <Users className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
@@ -199,7 +197,7 @@ export function TransferRequest() {
               {estimate != null && estimate > 0 && (
                 <div className="flex items-center justify-between rounded-xl border border-accent/30 bg-accent/5 px-4 py-3">
                   <span className="text-sm text-muted-foreground">
-                    Estimated price
+                    {copy.t('transfer.estimate')}
                     {selectedRoute?.priceType === 'per_person'
                       ? ` (${pax} × €${selectedRoute.priceEur})`
                       : ''}
@@ -214,12 +212,12 @@ export function TransferRequest() {
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Full name <span className="text-destructive">*</span>
+                    {copy.t('transfer.name')} <span className="text-destructive">*</span>
                   </label>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Alberto Tomba"
+                    placeholder={copy.t('transfer.namePlaceholder')}
                     required
                     autoComplete="name"
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
@@ -227,13 +225,13 @@ export function TransferRequest() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Email <span className="text-destructive">*</span>
+                    {copy.t('transfer.email')} <span className="text-destructive">*</span>
                   </label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder={copy.t('transfer.emailPlaceholder')}
                     required
                     autoComplete="email"
                     inputMode="email"
@@ -244,25 +242,25 @@ export function TransferRequest() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Phone (optional)
+                  {copy.t('transfer.phone')}
                 </label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+261 …"
+                  placeholder={copy.t('transfer.phonePlaceholder')}
                   className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
                 />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Message (optional)
+                  {copy.t('transfer.message')}
                 </label>
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={3}
-                  placeholder="Luggage, pickup details, anything we should know…"
+                  placeholder={copy.t('transfer.messagePlaceholder')}
                   className="w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
                 />
               </div>
@@ -285,7 +283,7 @@ export function TransferRequest() {
                 ) : (
                   <Anchor className="h-4 w-4" strokeWidth={1.5} />
                 )}
-                {sending ? 'Sending…' : 'Request transfer'}
+                {sending ? copy.t('transfer.sending') : copy.t('transfer.submit')}
               </button>
             </div>
           )}

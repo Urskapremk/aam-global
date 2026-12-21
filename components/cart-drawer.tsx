@@ -5,7 +5,7 @@ import { X, Minus, Plus, Trash2, ShoppingBag, MessageCircle } from 'lucide-react
 import { useCart } from '@/components/cart-context'
 import { formatEur, normalizeShopPriceUnit } from '@/lib/products'
 import { saveInboundMessage } from '@/app/actions/messages'
-import { useT } from '@/lib/i18n/context'
+import { useCopy } from '@/components/site-copy-provider'
 
 // AAM WhatsApp order line (digits only, international format)
 const WHATSAPP_NUMBER = '261386129869'
@@ -13,7 +13,12 @@ const WHATSAPP_NUMBER = '261386129869'
 export function CartDrawer() {
   const { items, subtotal, count, isOpen, closeCart, setQuantity, removeItem } =
     useCart()
-  const t = useT()
+  const copy = useCopy()
+  const t = (key: string) => {
+    if (key === 'piece') return copy.t('shop.priceUnit.piece')
+    if (key === 'set') return copy.t('shop.priceUnit.set')
+    return key
+  }
 
   // Lock body scroll while the drawer is open
   useEffect(() => {
@@ -86,7 +91,7 @@ export function CartDrawer() {
       {/* Panel */}
       <aside
         role="dialog"
-        aria-label="Shopping cart"
+        aria-label={copy.t('shop.cart.dialog')}
         className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-background shadow-2xl transition-transform duration-300 ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -95,13 +100,13 @@ export function CartDrawer() {
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-accent" strokeWidth={1.5} />
             <h2 className="font-serif text-xl font-medium text-foreground">
-              Your cart{count > 0 ? ` (${count})` : ''}
+              {copy.t('shop.cart.title')}{count > 0 ? ` (${count})` : ''}
             </h2>
           </div>
           <button
             type="button"
             onClick={closeCart}
-              aria-label="Close cart"
+              aria-label={copy.t('shop.cart.close')}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <X className="h-5 w-5" />
@@ -114,18 +119,17 @@ export function CartDrawer() {
               <ShoppingBag className="h-7 w-7" strokeWidth={1.5} />
             </span>
             <p className="text-lg font-medium text-foreground">
-              Your cart is empty
+              {copy.t('shop.cart.emptyTitle')}
             </p>
             <p className="max-w-xs text-pretty text-sm leading-relaxed text-muted-foreground">
-              Browse the gear store and add tackle, apparel, and accessories to
-              your cart.
+              {copy.t('shop.cart.emptyText')}
             </p>
             <button
               type="button"
               onClick={closeCart}
               className="mt-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              Continue shopping
+              {copy.t('shop.cart.continue')}
             </button>
           </div>
         ) : (
@@ -147,13 +151,13 @@ export function CartDrawer() {
                           {product.name}
                         </h3>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {product.category}
+                          {copy.t(`shop.category.${product.category}`) || product.category}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeItem(product.id)}
-                        aria-label={`Remove ${product.name}`}
+                        aria-label={copy.fill('shop.cart.remove', { name: product.name })}
                         className="-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -164,7 +168,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => setQuantity(product.id, quantity - 1)}
-                          aria-label="Decrease quantity"
+                          aria-label={copy.t('shop.cart.decrease')}
                           className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -175,7 +179,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => setQuantity(product.id, quantity + 1)}
-                          aria-label="Increase quantity"
+                          aria-label={copy.t('shop.cart.increase')}
                           className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -200,7 +204,7 @@ export function CartDrawer() {
 
             <footer className="border-t border-border px-6 py-5">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Subtotal</span>
+                <span className="text-sm text-muted-foreground">{copy.t('shop.cart.subtotal')}</span>
                 <div className="text-right">
                   <span className="font-serif text-2xl font-medium text-foreground tabular-nums">
                     {formatEur(subtotal)}
@@ -208,7 +212,7 @@ export function CartDrawer() {
                 </div>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Shipping and duties calculated when we confirm your order.
+                {copy.t('shop.cart.shipping')}
               </p>
               <button
                 type="button"
@@ -216,10 +220,10 @@ export function CartDrawer() {
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <MessageCircle className="h-4 w-4" />
-                Place order via WhatsApp
+                {copy.t('shop.cart.checkout')}
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                We confirm availability and payment directly with you.
+                {copy.t('shop.cart.confirmNote')}
               </p>
             </footer>
           </>

@@ -1,5 +1,7 @@
 import { Clock } from 'lucide-react'
 import { ExcursionInquiry } from '@/components/excursion-inquiry'
+import { getSiteCopy } from '@/lib/site-copy'
+import { copyValue } from '@/lib/site-content'
 
 export type PublicExcursion = {
   id: number
@@ -20,12 +22,13 @@ function formatEur(price: number) {
   }).format(price)
 }
 
-export function ExcursionsSection({
+export async function ExcursionsSection({
   excursions,
 }: {
   excursions: PublicExcursion[]
 }) {
   if (excursions.length === 0) return null
+  const copy = await getSiteCopy()
 
   return (
     <section className="bg-secondary py-24 lg:py-32">
@@ -33,10 +36,10 @@ export function ExcursionsSection({
         <div className="max-w-2xl">
           <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
             <span className="h-px w-10 bg-accent" />
-            Excursions
+            {copyValue(copy, 'excursions.eyebrow')}
           </p>
           <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-            Trips you can book with us
+            {copyValue(copy, 'excursions.title')}
           </h2>
         </div>
 
@@ -73,7 +76,9 @@ export function ExcursionsSection({
                 )}
                 <div className="mt-5 flex items-baseline gap-1.5 border-t border-border pt-4">
                   <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
-                    {exc.price > 0 ? formatEur(exc.price) : 'On request'}
+                    {exc.price > 0
+                      ? formatEur(exc.price)
+                      : copyValue(copy, 'excursions.onRequest')}
                   </span>
                   {exc.price > 0 && exc.priceUnit && (
                     <span className="text-sm text-muted-foreground">

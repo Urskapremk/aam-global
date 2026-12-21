@@ -18,6 +18,7 @@ import {
   type BoatId,
   type TripTypeId,
 } from '@/lib/boats'
+import { useCopy } from '@/components/site-copy-provider'
 import {
   getAvailability,
   requestBooking,
@@ -25,11 +26,6 @@ import {
 } from '@/app/actions/boat-bookings'
 import { cn } from '@/lib/utils'
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function ymd(y: number, m: number, d: number) {
   return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
@@ -40,19 +36,30 @@ function todayYmd() {
 }
 
 export function BoatBooking() {
+  const copy = useCopy()
+  const MONTHS = Array.from({ length: 12 }, (_, i) => copy.t(`booking.month.${i}`))
+  const WEEKDAYS = Array.from({ length: 7 }, (_, i) => copy.t(`booking.weekday.${i}`))
+  const boats = PUBLIC_BOATS.map((boat) => ({
+    ...boat,
+    name: copy.t(`boat.${boat.id}.name`) || boat.name,
+    tagline: copy.t(`boat.${boat.id}.tagline`) || boat.tagline,
+    specs: copy.t(`boat.${boat.id}.specs`) || boat.specs,
+    description: copy.t(`boat.${boat.id}.description`) || boat.description,
+    image: copy.t(`boat.${boat.id}.image`) || boat.image,
+  }))
   const now = new Date()
   const [boat, setBoat] = useState<BoatId>('odyssey')
   const [month, setMonth] = useState(now.getMonth())
   const [year, setYear] = useState(now.getFullYear())
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
-  const activeBoat = getBoat(boat)!
+  const activeBoat = boats.find((b) => b.id === boat) ?? getBoat(boat)!
   // Trip type defaults to the boat's first offering; reset when boat changes.
   const [tripType, setTripType] = useState<TripTypeId>(activeBoat.trips[0])
 
   function chooseBoat(id: BoatId) {
     setBoat(id)
-    const b = getBoat(id)!
+    const b = boats.find((item) => item.id === id) ?? getBoat(id)!
     setTripType(b.trips[0])
     setSelectedDate(null)
   }
@@ -105,21 +112,19 @@ export function BoatBooking() {
         <div className="max-w-2xl">
           <p className="mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-accent">
             <span className="h-px w-10 bg-accent" />
-            Book a boat
+            {copy.t('booking.eyebrow')}
           </p>
           <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground lg:text-5xl">
-            Choose a boat, pick a free date, and send your request.
+            {copy.t('booking.title')}
           </h2>
           <p className="mt-5 text-pretty leading-relaxed text-muted-foreground">
-            Availability updates live. Days marked unavailable are already booked
-            or held. Send a request and we&apos;ll confirm by email — no payment
-            needed to enquire.
+            {copy.t('booking.subtitle')}
           </p>
         </div>
 
         {/* Boat selector */}
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {PUBLIC_BOATS.map((b) => {
+          {boats.map((b) => {
             const active = b.id === boat
             return (
               <button
@@ -207,7 +212,7 @@ export function BoatBooking() {
                   type="button"
                   onClick={prevMonth}
                   disabled={atCurrentMonth}
-                  aria-label="Previous month"
+                  aria-label={copy.t('booking.prevMonth')}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30 disabled:hover:text-muted-foreground"
                 >
                   <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
@@ -215,7 +220,7 @@ export function BoatBooking() {
                 <button
                   type="button"
                   onClick={nextMonth}
-                  aria-label="Next month"
+                  aria-label={copy.t('booking.nextMonth')}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
@@ -245,7 +250,7 @@ export function BoatBooking() {
                     type="button"
                     disabled={disabled}
                     onClick={() => setSelectedDate(date)}
-                    aria-label={`${cell} ${MONTHS[month]}${isBooked ? ' — unavailable' : ''}`}
+                    aria-label={`${cell} ${MONTHS[month]}${isBooked ? copy.t('booking.unavailable') : ''}`}
                     aria-pressed={isSelected}
                     className={cn(
                       'relative flex aspect-square items-center justify-center rounded-lg text-sm transition-all',
@@ -270,21 +275,21 @@ export function BoatBooking() {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded bg-accent" /> Selected
+                <span className="h-3 w-3 rounded bg-accent" /> {copy.t('booking.selected')}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-3 w-3 rounded border border-border bg-card" />{' '}
-                Available
+                {copy.t('booking.available')}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-flex h-3 w-3 items-center justify-center rounded">
                   <span className="h-1 w-1 rounded-full bg-destructive" />
                 </span>{' '}
-                Unavailable
+                {copy.t('booking.legendUnavailable')}
               </span>
               {isLoading && (
                 <span className="flex items-center gap-1.5">
-                  <Loader2 className="h-3 w-3 animate-spin" /> Loading…
+                  <Loader2 className="h-3 w-3 animate-spin" /> {copy.t('booking.loading')}
                 </span>
               )}
             </div>
@@ -296,6 +301,7 @@ export function BoatBooking() {
             tripType={tripType}
             onTripTypeChange={setTripType}
             selectedDate={selectedDate}
+            boats={boats}
           />
         </div>
       </div>
@@ -308,16 +314,22 @@ function RequestForm({
   tripType,
   onTripTypeChange,
   selectedDate,
+  boats,
 }: {
   boat: BoatId
   tripType: TripTypeId
   onTripTypeChange: (t: TripTypeId) => void
   selectedDate: string | null
+  boats: typeof PUBLIC_BOATS
 }) {
-  const activeBoat = getBoat(boat)!
+  const copy = useCopy()
+  const activeBoat = boats.find((b) => b.id === boat) ?? getBoat(boat)!
   const availableTrips = TRIP_TYPES.filter((t) =>
     activeBoat.trips.includes(t.id),
-  )
+  ).map((trip) => ({
+    ...trip,
+    label: copy.t(`trip.${trip.id}.label`) || trip.label,
+  }))
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -332,11 +344,11 @@ function RequestForm({
     e.preventDefault()
     setError(null)
     if (!selectedDate) {
-      setError('Please pick a date in the calendar first.')
+      setError(copy.t('booking.pickDateFirst'))
       return
     }
     if (!name.trim() || !email.trim()) {
-      setError('Please enter your name and email.')
+      setError(copy.t('booking.needNameEmail'))
       return
     }
     setSending(true)
@@ -354,7 +366,7 @@ function RequestForm({
     if (res.ok) {
       setDone(true)
     } else {
-      setError(res.error ?? 'Something went wrong. Please try again.')
+      setError(res.error ?? copy.t('booking.error'))
     }
   }
 
@@ -365,13 +377,14 @@ function RequestForm({
           <Check className="h-7 w-7" strokeWidth={1.5} />
         </span>
         <h3 className="mt-5 font-serif text-2xl font-medium text-foreground">
-          Request sent
+          {copy.t('booking.success.title')}
         </h3>
         <p className="mt-3 max-w-sm text-pretty leading-relaxed text-muted-foreground">
-          Thank you, {name.split(' ')[0]}. We&apos;ve received your request for{' '}
-          <strong className="text-foreground">{activeBoat.name}</strong> on{' '}
-          <strong className="text-foreground">{formatDate(selectedDate!)}</strong>
-          . We&apos;ll confirm availability by email shortly.
+          {copy.fill('booking.success.text', {
+            name: name.split(' ')[0],
+            boat: activeBoat.name,
+            date: formatDate(selectedDate!),
+          })}
         </p>
         <button
           type="button"
@@ -385,7 +398,7 @@ function RequestForm({
           }}
           className="mt-6 text-sm font-medium text-accent transition-colors hover:text-foreground"
         >
-          Send another request
+          {copy.t('booking.success.again')}
         </button>
       </div>
     )
@@ -404,14 +417,14 @@ function RequestForm({
             {activeBoat.name}
           </span>
         ) : (
-          <span>Pick a date in the calendar</span>
+          <span>{copy.t('booking.pickDate')}</span>
         )}
       </div>
 
       {/* Trip type */}
       <div>
         <label className="mb-2 block text-sm font-medium text-foreground">
-          Trip type
+          {copy.t('booking.tripType')}
         </label>
         <div className="grid gap-2 sm:grid-cols-2">
           {availableTrips.map((t) => (
@@ -436,20 +449,20 @@ function RequestForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="bk-name" className="mb-2 block text-sm font-medium text-foreground">
-            Name
+            {copy.t('booking.name')}
           </label>
           <input
             id="bk-name"
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
+            placeholder={copy.t('booking.namePlaceholder')}
             required
           />
         </div>
         <div>
           <label htmlFor="bk-email" className="mb-2 block text-sm font-medium text-foreground">
-            Email <span className="text-destructive">*</span>
+            {copy.t('booking.email')} <span className="text-destructive">*</span>
           </label>
           <input
             id="bk-email"
@@ -457,7 +470,7 @@ function RequestForm({
             className="input"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder={copy.t('booking.emailPlaceholder')}
             required
             autoComplete="email"
             inputMode="email"
@@ -465,19 +478,19 @@ function RequestForm({
         </div>
         <div>
           <label htmlFor="bk-phone" className="mb-2 block text-sm font-medium text-foreground">
-            Phone <span className="text-muted-foreground">(optional)</span>
+            {copy.t('booking.phone')} <span className="text-muted-foreground">{copy.t('booking.optional')}</span>
           </label>
           <input
             id="bk-phone"
             className="input"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+…"
+            placeholder={copy.t('booking.phonePlaceholder')}
           />
         </div>
         <div>
           <label htmlFor="bk-guests" className="mb-2 block text-sm font-medium text-foreground">
-            Guests
+            {copy.t('booking.guests')}
           </label>
           <input
             id="bk-guests"
@@ -493,14 +506,14 @@ function RequestForm({
 
       <div>
         <label htmlFor="bk-msg" className="mb-2 block text-sm font-medium text-foreground">
-          Message <span className="text-muted-foreground">(optional)</span>
+          {copy.t('booking.message')} <span className="text-muted-foreground">{copy.t('booking.optional')}</span>
         </label>
         <textarea
           id="bk-msg"
           className="input min-h-[90px] resize-y"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Anything we should know — timing, experience, special requests…"
+          placeholder={copy.t('booking.messagePlaceholder')}
         />
       </div>
 
@@ -513,10 +526,10 @@ function RequestForm({
       >
         {sending ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> Sending…
+            <Loader2 className="h-4 w-4 animate-spin" /> {copy.t('booking.sending')}
           </>
         ) : (
-          'Send booking request'
+          copy.t('booking.submit')
         )}
       </button>
     </form>

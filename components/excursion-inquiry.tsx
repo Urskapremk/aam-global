@@ -3,8 +3,10 @@
 import { useState, type FormEvent } from 'react'
 import { X, Check, Compass } from 'lucide-react'
 import { saveInboundMessage } from '@/app/actions/messages'
+import { useCopy } from '@/components/site-copy-provider'
 
 export function ExcursionInquiry({ title }: { title: string }) {
+  const copy = useCopy()
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState(false)
@@ -37,7 +39,7 @@ export function ExcursionInquiry({ title }: { title: string }) {
     })
     setSending(false)
     if (res.ok) setDone(true)
-    else setError(res.error ?? 'Something went wrong. Please try again.')
+    else setError(res.error ?? copy.t('excursions.form.error'))
   }
 
   return (
@@ -47,7 +49,7 @@ export function ExcursionInquiry({ title }: { title: string }) {
         className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <Compass className="h-4 w-4" strokeWidth={1.5} />
-        Enquire
+        {copy.t('excursions.enquire')}
       </button>
 
       {open && (
@@ -61,7 +63,7 @@ export function ExcursionInquiry({ title }: { title: string }) {
           >
             <button
               onClick={() => setOpen(false)}
-              aria-label="Close"
+              aria-label={copy.t('excursions.close')}
               className="absolute right-4 top-4 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="h-5 w-5" strokeWidth={1.5} />
@@ -73,17 +75,16 @@ export function ExcursionInquiry({ title }: { title: string }) {
                   <Check className="h-7 w-7" strokeWidth={2} />
                 </div>
                 <h3 className="mt-5 font-serif text-2xl text-foreground">
-                  Enquiry sent
+                  {copy.t('excursions.success.title')}
                 </h3>
                 <p className="mt-2 text-pretty text-sm text-muted-foreground">
-                  Thanks! We&apos;ll get back to you shortly about{' '}
-                  <span className="text-foreground">{title}</span>.
+                  {copy.fill('excursions.success.text', { title })}
                 </p>
               </div>
             ) : (
               <>
                 <p className="text-sm uppercase tracking-[0.2em] text-accent">
-                  Excursion
+                  {copy.t('excursions.form.eyebrow')}
                 </p>
                 <h3 className="mt-1 font-serif text-2xl text-foreground">
                   {title}
@@ -94,7 +95,7 @@ export function ExcursionInquiry({ title }: { title: string }) {
                       name="name"
                       required
                       autoComplete="name"
-                      placeholder="Full name *"
+                      placeholder={copy.t('excursions.form.name')}
                       className="input"
                     />
                     <input
@@ -103,19 +104,19 @@ export function ExcursionInquiry({ title }: { title: string }) {
                       required
                       autoComplete="email"
                       inputMode="email"
-                      placeholder="Email *"
+                      placeholder={copy.t('excursions.form.email')}
                       className="input"
                     />
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <input name="phone" placeholder="Phone / WhatsApp" className="input" />
-                    <input name="people" type="number" min={1} placeholder="No. of people" className="input" />
+                    <input name="phone" placeholder={copy.t('excursions.form.phone')} className="input" />
+                    <input name="people" type="number" min={1} placeholder={copy.t('excursions.form.people')} className="input" />
                   </div>
-                  <input name="date" type="date" className="input" aria-label="Preferred date" />
+                  <input name="date" type="date" className="input" aria-label={copy.t('excursions.form.date')} />
                   <textarea
                     name="message"
                     rows={3}
-                    placeholder="Anything else we should know?"
+                    placeholder={copy.t('excursions.form.message')}
                     className="input resize-none"
                   />
                   <button
@@ -123,7 +124,7 @@ export function ExcursionInquiry({ title }: { title: string }) {
                     disabled={sending}
                     className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                   >
-                    {sending ? 'Sending…' : 'Send enquiry'}
+                    {sending ? copy.t('excursions.form.sending') : copy.t('excursions.form.submit')}
                   </button>
                   {error && (
                     <p className="text-sm text-destructive" role="alert">
